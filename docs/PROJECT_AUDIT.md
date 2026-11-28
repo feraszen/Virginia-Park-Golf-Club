@@ -2,6 +2,8 @@
 
 Audit date: 2026-11-28. Scope: the project brief and the original QAP requirements subsequently supplied by the student.
 
+The authoritative detailed comparison against the original QAP is [QAP requirements review](QAP_REQUIREMENTS_REVIEW.md). All required API behaviors are implemented, but four Postman feature screenshots remain absent. Docker needs initial `.env` setup, and the optional merge-triggered Docker Hub publication has not been completed. Read those findings before describing the submission as fully complete.
+
 | Requirement | Implementation and verification |
 | --- | --- |
 | Java 21, Spring Boot 3+ | Java 21, Spring Boot 3.5.6; Maven build and executable jar |
