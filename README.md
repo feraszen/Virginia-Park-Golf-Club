@@ -1,5 +1,7 @@
 # Virginia Park Golf Club
 
+[![CI](https://github.com/feraszen/Virginia-Park-Golf-Club/actions/workflows/ci.yml/badge.svg)](https://github.com/feraszen/Virginia-Park-Golf-Club/actions/workflows/ci.yml)
+
 **VIP Golf Club** is a Java 21 / Spring Boot 3.5.6 application for members, tournaments and member registrations. It includes a Thymeleaf / Bootstrap 5 interface, REST API, OpenAPI documentation, Flyway-managed MySQL schema, automated tests and deployment configuration.
 
 ## Run with Docker Compose
