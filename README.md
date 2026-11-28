@@ -120,6 +120,39 @@ erDiagram
 
 ## AWS RDS deployment
 
+### Completed Learner Lab connection
+
+On 2026-11-28, the application ran locally against Amazon RDS in AWS Academy Learner Lab (`us-east-1`). RDS instance `vip-golf-db` uses MySQL 8.4.11, `db.t4g.micro`, Single-AZ and 20 GiB storage with storage autoscaling disabled. The initial database is `vip_golf_club`. Public accessibility was enabled for the local demonstration, with the `vip-golf-rds-sg` inbound MySQL rule restricted to the student's current public IPv4 address (`/32`) on TCP 3306.
+
+The `aws` profile was selected and datasource credentials supplied through session environment variables. The regional RDS CA bundle was downloaded from `https://truststore.pki.rds.amazonaws.com/us-east-1/us-east-1-bundle.pem`. Its three CA certificates were imported individually into `target/rds/rds-truststore.p12`. This generated truststore is ignored by Git. The packaged application was launched using that truststore and `sslMode=VERIFY_IDENTITY`, preserving certificate and hostname verification. The Docker application was stopped first to free port 8080.
+
+Example launch after configuring the datasource environment variables and creating the truststore:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = 'aws'
+$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://YOUR_RDS_ENDPOINT:3306/vip_golf_club?sslMode=VERIFY_IDENTITY'
+$env:SPRING_DATASOURCE_USERNAME = 'admin'
+$rdsPassword = Read-Host 'Enter your RDS password' -AsSecureString
+$env:SPRING_DATASOURCE_PASSWORD = [System.Net.NetworkCredential]::new('', $rdsPassword).Password
+Remove-Variable rdsPassword
+$trustStorePath = (Resolve-Path 'target/rds/rds-truststore.p12').Path
+java "-Djavax.net.ssl.trustStore=$trustStorePath" "-Djavax.net.ssl.trustStoreType=PKCS12" "-Djavax.net.ssl.trustStorePassword=changeit" -jar 'target/vip-golf-club-1.0.0.jar'
+```
+
+`changeit` protects the public CA truststore; it is not the database password. Recreate the truststore if `mvn clean` removes `target`. A dedicated application database user should replace the lab master user for a longer-lived deployment.
+
+Observed results: TCP connectivity succeeded, application startup completed, the health endpoint returned `UP`, and `RDS Test Member` was added and retrieved through the API. Evidence: [RDS available](docs/screenshots/rds-available.png), [application startup](docs/screenshots/rds-startup-success.png), [member API](docs/screenshots/rds-member-api.png) and [security group](docs/screenshots/rds-security-group.png). The current security-group screenshot cuts off the full source CIDR; replace it with a wider capture for clearer evidence.
+
+Issues encountered and resolution:
+
+- MySQL error 1045 (`Access denied`) prevented startup. Setting the correct RDS username/password in the same PowerShell session resolved authentication; no firewall expansion or TLS bypass was needed.
+- Re-running CA imports failed because the certificate aliases already existed. `keytool -list` confirmed all three trusted certificate entries; the existing truststore was reused.
+- A startup screenshot included a plaintext database password. It was excluded from Git before publication. Capture only log output for replacement evidence and rotate the exposed password in RDS.
+
+The API process remains on the student's computer; the database is hosted on RDS. No EC2/ECS application deployment or public application URL is claimed. The lab's public endpoint is for the restricted demonstration; remove resources when the exercise is complete according to the lab's instructions.
+
+### Further deployment plan
+
 1. Create an RDS MySQL 8.4 database in private subnets with backups enabled. Create the application database and dedicated user. Permit port 3306 only from the application security group.
 2. Run `mvn verify` and build the Docker image. Push it to your chosen registry. Launch it on an EC2 instance or ECS task with network access to RDS.
 3. Set `SPRING_PROFILES_ACTIVE=aws`, `SPRING_DATASOURCE_URL=jdbc:mysql://YOUR_RDS_ENDPOINT:3306/vip_golf_club?sslMode=VERIFY_IDENTITY`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`. Inject secrets through AWS Secrets Manager or an equivalent deployment secret mechanism.
@@ -145,6 +178,6 @@ CI starts a disposable MySQL 8.4 service, runs `mvn verify` including the MySQL 
 
 ## Submission evidence and audit
 
-See [the audit](docs/PROJECT_AUDIT.md) and [screenshot checklist](docs/screenshots/README.md). Local MySQL startup, API flows, Maven verification and Docker Compose startup have been demonstrated. Screenshots are included for the UI, Swagger, coverage, MySQL registration and Docker. AWS RDS connection is still pending in AWS Academy Learner Lab; the AWS instructions above are a deployment plan, not a claim of completed deployment. Complete the required Postman screenshots and RDS evidence before submitting the repository link through Teams.
+See [the audit](docs/PROJECT_AUDIT.md) and [screenshot checklist](docs/screenshots/README.md). Local MySQL startup, API flows, Maven verification, Docker Compose startup and a local API connection to AWS RDS have been demonstrated. Screenshots cover the UI, Swagger, coverage, MySQL registration, Docker and RDS. Complete the required Postman screenshots and improve the RDS evidence captures before submitting the repository link through Teams.
 
 Compatibility references: [Spring Boot 3.5 system requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html) and [springdoc compatibility](https://springdoc.org/v2/faq.html).

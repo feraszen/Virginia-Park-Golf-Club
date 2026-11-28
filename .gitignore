@@ -38,3 +38,6 @@ build/
 !.env.example
 *.log
 __pycache__/
+
+# This local screenshot includes a database password; never publish it.
+docs/screenshots/rds-startup-connection.png
