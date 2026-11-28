@@ -38,7 +38,7 @@ Audit date: 2026-11-28. Scope: the project brief and the original QAP requiremen
 
 - The student successfully ran `docker compose up --build -d`: MySQL became healthy, the application logged `Started VipGolfClubApplication`, and the UI opened. Evidence is saved in `docs/screenshots/docker-running.png`.
 - The real-MySQL migration test is configured for CI and can be run locally against a disposable database; no MySQL test credentials were supplied for this run. H2 tests are not proof of MySQL migration compatibility.
-- GitHub Actions is configured; remote workflow results must be checked after pushing. No container publication or PR review is claimed.
+- GitHub Actions completed successfully for commit `173f839`, as shown in `docs/screenshots/github-actions-success.png`. Each subsequent push starts a new run whose result must be checked separately. No container publication or PR review is claimed.
 - AWS Academy Learner Lab RDS instance `vip-golf-db` is available (MySQL 8.4.11). The local Java application started against RDS using the `aws` profile and a regional CA truststore with hostname verification. Health and member creation/retrieval were demonstrated. The API itself has not been deployed to EC2/ECS.
 - Screenshots now cover the UI, Swagger, MySQL registration, coverage and Docker. The student also exercised Postman requests; a complete set of Postman feature screenshots remains to be checked before submission.
 - The application is an academic staff-management app with no authentication. Public deployment requires access controls as described in README.
