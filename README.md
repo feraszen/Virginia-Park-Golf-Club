@@ -178,10 +178,10 @@ CI starts a disposable MySQL 8.4 service, runs `mvn verify` including the MySQL 
 
 ## Submission evidence and audit
 
-The [point-by-point QAP requirements review](docs/QAP_REQUIREMENTS_REVIEW.md) compares the original assignment with the implementation and evidence. All eleven required Postman feature categories have screenshots. Ten show data results; the location capture returns an empty array for `Virginia` and should be replaced with a matching `RDS` search. Docker Compose works but requires initial `.env` setup. The optional automatic merge-to-Docker-Hub publication is not complete; the current publication workflow is manual.
+The [point-by-point QAP requirements review](docs/QAP_REQUIREMENTS_REVIEW.md) compares the original assignment with the implementation and evidence. All eleven required Postman feature categories have reviewed screenshots showing successful data results, including a matching `location=RDS` search. Docker Compose works but requires initial `.env` setup. The optional automatic merge-to-Docker-Hub publication is not complete; the current publication workflow is manual.
 
 Implementation and documentation were created with AI coding assistance. The student performed the manual API, database, Docker and RDS setup/demonstrations described here. The student should follow the course's assistance rules and be able to explain the submitted design and code.
 
-See [the audit](docs/PROJECT_AUDIT.md) and [screenshot checklist](docs/screenshots/README.md). Local MySQL startup, API flows, Maven verification, Docker Compose startup and a local API connection to AWS RDS have been demonstrated. Screenshots cover the UI, Swagger, coverage, MySQL registration, Docker and RDS. Replace the empty-result Postman location screenshot and improve the RDS evidence captures before submitting the repository link through Teams.
+See [the audit](docs/PROJECT_AUDIT.md) and [screenshot checklist](docs/screenshots/README.md). Local MySQL startup, API flows, Maven verification, Docker Compose startup and a local API connection to AWS RDS have been demonstrated. Screenshots cover the UI, Swagger, coverage, MySQL registration, Docker and RDS. Postman feature evidence is complete. A wider RDS security-group capture would improve source-CIDR visibility. Submit the repository link through Teams after final review.
 
 Compatibility references: [Spring Boot 3.5 system requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html) and [springdoc compatibility](https://springdoc.org/v2/faq.html).

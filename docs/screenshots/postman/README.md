@@ -14,6 +14,6 @@ These are actual request/response captures from the student's manual demonstrati
 | Search members by phone | [200 OK with phone substring results](search-member-phone.png) |
 | Search members by tournament start date | [200 OK with registered member](search-members-tournament-date.png) |
 | Search tournaments by start date | [200 OK with tournament](search-tournaments-start-date.png) |
-| Search tournaments by location | [200 OK but empty result for Virginia](search-tournaments-location.png); replace with a matching RDS search |
+| Search tournaments by location | [200 OK with matching RDS Golf Course](search-tournaments-location.png) |
 
-All six search endpoints exist and were exercised earlier in Swagger and automated tests. All eleven categories now have captures. Ten show successful data results; the location capture shows an empty array for `Virginia`. Replace it with `location=RDS` and a non-empty result to demonstrate matching location search.
+All six search endpoints exist and were exercised earlier in Swagger and automated tests. All eleven required categories have reviewed captures with successful data results. The location screenshot uses `location=RDS` and shows the matching RDS Golf Course tournament.
