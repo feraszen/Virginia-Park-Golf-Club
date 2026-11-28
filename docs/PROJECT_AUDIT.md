@@ -1,0 +1,47 @@
+# Project audit
+
+Audit date: 2026-11-28. Scope: the project brief and the original QAP requirements subsequently supplied by the student.
+
+| Requirement | Implementation and verification |
+| --- | --- |
+| Java 21, Spring Boot 3+ | Java 21, Spring Boot 3.5.6; Maven build and executable jar |
+| Layered architecture | Controller, service, repository, entity, DTO, mapper, exception and config packages |
+| Members and membership enum | All specified fields; MONTHLY, ANNUAL, LIFETIME |
+| Tournaments | All specified dates, location and decimal money fields |
+| Many-to-many registration | `member_tournaments` join table; registration updates both sides; duplicate returns 409 |
+| Member and tournament CRUD | All ten operations exercised through MockMvc with real persistence |
+| Six searches | All six required searches exercised after creating and registering records |
+| DTOs and builder pattern | No REST entity responses; mapper beans and Lombok DTO builders |
+| Validation | Email, required fields, sizes, phone syntax, membership date, date range and decimal constraints |
+| Error handling | Structured validation, missing resource, malformed input and conflict responses |
+| UI | Thymeleaf home, members, tournaments, registration; valid/invalid forms and rendered views tested |
+| OpenAPI | `/v3/api-docs` content tested; `/swagger-ui.html` redirect tested |
+| Postman | Importable collection with all 17 operations, saved IDs and success assertions |
+| MySQL and migrations | Flyway V1 schema; native MySQL enum matches Hibernate; opt-in MySQL integration test |
+| Local and AWS profiles | Environment-based credentials; AWS certificate/hostname verification; deployment steps in README |
+| Docker | Multi-stage Java 21 build; non-root runtime; Compose DB health dependency and persistent volume |
+| CI/CD | PR/push verification with disposable MySQL; Docker build; report upload; manual main-only Docker publishing |
+| Unit and integration tests | Mockito services, MockMvc with JPA/H2, context smoke test, conditional real-MySQL test |
+| Coverage | JaCoCo 80% line gate across service/controller code; generated report under `target/site/jacoco` |
+| Documentation | README, architecture/schema plan, PR template, Git branch/review workflow and screenshot placeholders |
+| Secrets | Original plaintext database password removed; `.env` ignored; example contains placeholders only |
+
+## Verified locally
+
+- Maven `verify` compiles, tests, packages and checks coverage.
+- Nine default tests pass; the conditional MySQL test is skipped when `MYSQL_TEST_URL` is absent.
+- Service/controller line coverage is 100% in the generated JaCoCo report. This scope does not mean the whole application has 100% coverage.
+- The Postman collection parses as JSON and contains 17 operations.
+- `docker compose --env-file .env.example config --quiet` validates the Compose structure.
+
+## Environment limits and remaining delivery evidence
+
+- The student successfully ran `docker compose up --build -d`: MySQL became healthy, the application logged `Started VipGolfClubApplication`, and the UI opened. Evidence is saved in `docs/screenshots/docker-running.png`.
+- The real-MySQL migration test is configured for CI and can be run locally against a disposable database; no MySQL test credentials were supplied for this run. H2 tests are not proof of MySQL migration compatibility.
+- GitHub Actions is configured; remote workflow results must be checked after pushing. No container publication or PR review is claimed.
+- AWS resources have not been provisioned and AWS deployment has not been attempted. Actual RDS TLS/connectivity evidence must be collected in the deployment environment.
+- Screenshots now cover the UI, Swagger, MySQL registration, coverage and Docker. The student also exercised Postman requests; a complete set of Postman feature screenshots remains to be checked before submission.
+- The application is an academic staff-management app with no authentication. Public deployment requires access controls as described in README.
+- This OneDrive workspace can lock generated directories: one `clean` attempt could not delete `target/classes`. `verify` can run without deleting the directory. If this recurs, close processes using the directory, pause syncing or use a non-synced checkout, then retry `clean verify`.
+
+Remaining required delivery work: connect to AWS RDS using the Learner Lab, record the actual connection/deployment steps and issues, finish the Postman screenshot evidence, and submit the GitHub repository link through Teams. Docker Hub publishing is optional; the current publishing workflow is manual, whereas the optional assignment extension describes publishing on merge to the primary branch.

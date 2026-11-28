@@ -1,0 +1,148 @@
+# Virginia Park Golf Club
+
+**VIP Golf Club** is a Java 21 / Spring Boot 3.5.6 application for members, tournaments and member registrations. It includes a Thymeleaf / Bootstrap 5 interface, REST API, OpenAPI documentation, Flyway-managed MySQL schema, automated tests and deployment configuration.
+
+## Run with Docker Compose
+
+Prerequisites: Docker Engine/Desktop running with Compose v2.
+
+```powershell
+Copy-Item .env.example .env
+# Edit .env and replace both password placeholders.
+docker compose up --build -d
+docker compose logs -f vip-golf-app
+```
+
+Open [the club UI](http://localhost:8080), [Swagger UI](http://localhost:8080/swagger-ui.html), [OpenAPI JSON](http://localhost:8080/v3/api-docs) or [health](http://localhost:8080/actuator/health). The database persists in the `mysql-data` volume. `docker compose down` stops the services and preserves data. MySQL is reachable only within the Compose network by default.
+
+The UI supports listing/adding members and tournaments and registering a member. Update, delete and the six searches are available through REST/Swagger/Postman. Bootstrap loads from a CDN; the local stylesheet supplies the core club theme.
+
+## Run with local MySQL
+
+Install JDK 21, MySQL 8.4 and optionally Maven 3.9+. Create an empty `vip_golf_club` database and a dedicated database user with schema migration and application privileges on that database. Do not use the MySQL root account as the application user.
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE='local'
+$env:SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/vip_golf_club'
+$env:SPRING_DATASOURCE_USERNAME='your-database-user'
+$env:SPRING_DATASOURCE_PASSWORD='your-local-password'
+.\mvnw.cmd spring-boot:run
+```
+
+On Git Bash/Linux/macOS, set the same variables with `export` and use `./mvnw`. On Linux, `chmod +x mvnw` if necessary. `.env` is read by Compose, not automatically by Spring Boot when running Maven. Flyway applies `V1__club_schema.sql`; Hibernate validates rather than mutating the production schema. Do not edit an already applied migration; add `V2__...sql` for changes.
+
+The Maven Wrapper has a null-safe Windows directory-link check for PowerShell 5.1. If the local Java installation lacks your organization's trusted CA, use a correctly configured JVM truststore. On Windows, a session-specific option is `$env:MAVEN_OPTS='-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'`. Do not disable TLS verification. In an environment that overrides Java's user home, pass `"-Dmaven.repo.local=C:/Users/Feras Keyin/.m2/repository"` to Maven or configure a writable local repository in your own settings.
+
+## Test and package
+
+```powershell
+.\mvnw.cmd clean verify
+java -jar target/vip-golf-club-1.0.0.jar
+```
+
+Tests use an isolated H2 database and require no MySQL credentials. `MemberServiceTest` and `TournamentServiceTest` use Mockito; `ClubIntegrationTest` uses MockMvc with real services/repositories to cover CRUD, all searches, registration, duplicate email/registration, missing IDs, invalid dates/money, UI forms and OpenAPI. JaCoCo enforces **80% line coverage across services and controllers** during `verify`. The report is `target/site/jacoco/index.html`; DTOs, entities, mappers, configuration and exceptions are outside this gate.
+
+For a real MySQL migration/persistence check, point these variables to a **disposable, empty test database**, then run:
+
+```powershell
+$env:MYSQL_TEST_URL='jdbc:mysql://localhost:3306/vip_golf_test'
+$env:MYSQL_TEST_USERNAME='your-test-user'
+$env:MYSQL_TEST_PASSWORD='your-test-password'
+.\mvnw.cmd '-Dtest=MySqlMigrationTest' test
+```
+
+This opt-in test applies Flyway, validates Hibernate mappings and rolls back its test records. Flyway schema changes remain in the test database. Docker and AWS must also be verified in their target environments; H2 cannot verify those platforms.
+
+## REST API
+
+Bodies and results use DTOs; IDs and relationship ID lists are read-only. All dates are ISO `yyyy-MM-dd`; money is decimal with at most two fractional digits. Membership types: `MONTHLY`, `ANNUAL`, `LIFETIME`. Member start dates cannot be future dates. Zero entry fee or prize is allowed. Phone searches match substrings as entered; location/name searches are case-insensitive substrings. Email is trimmed and normalized to lowercase before persistence.
+
+| Method | Endpoint | Result |
+| --- | --- | --- |
+| POST | `/api/members` | Create member, 201 + Location |
+| GET | `/api/members` | List members |
+| GET / PUT / DELETE | `/api/members/{id}` | Read / update / delete |
+| POST | `/api/tournaments` | Create tournament, 201 + Location |
+| GET | `/api/tournaments` | List tournaments |
+| GET / PUT / DELETE | `/api/tournaments/{id}` | Read / update / delete |
+| POST | `/api/tournaments/{tournamentId}/members/{memberId}` | Register member |
+| GET | `/api/members/search/name?name=Alex` | Search member name |
+| GET | `/api/members/search/membership-type?type=ANNUAL` | Search membership type |
+| GET | `/api/members/search/phone?phone=709` | Search phone |
+| GET | `/api/members/search/tournament-start-date?date=2027-06-01` | Members registered in tournaments starting on date |
+| GET | `/api/tournaments/search/start-date?date=2027-06-01` | Search tournament start date |
+| GET | `/api/tournaments/search/location?location=Virginia` | Search location |
+
+Member request:
+
+```json
+{"memberName":"Alex Green","memberAddress":"12 Park Road","memberEmail":"alex@example.com","memberPhoneNumber":"709-555-0100","membershipStartDate":"2020-01-01","membershipType":"ANNUAL"}
+```
+
+Tournament request:
+
+```json
+{"startDate":"2027-06-01","endDate":"2027-06-02","location":"Virginia Park","entryFee":50.00,"cashPrizeAmount":1000.00}
+```
+
+Deletion returns 204. Missing resources return 404; validation/type/body errors return 400; duplicate email or registration returns 409. Error JSON contains `timestamp`, `status`, `message`, `path` and a field `errors` map. Related records survive deletion; only the registration rows are removed. Registration uses a database row lock and a composite join-table primary key.
+
+Import [the Postman collection](postman/VIP_Golf_Club.postman_collection.json), set `baseUrl`, and run it in order against an empty database. Creation requests save resource IDs for subsequent requests. It covers all 17 API operations and deletes its created records at the end. Use a fresh email if a previous run was interrupted.
+
+## Architecture and patterns
+
+`controller → service → repository → MySQL` is the request flow. `entity`, `dto`, `mapper`, `exception` and `config` packages hold their named responsibilities. Constructor injection supplies Spring singleton service/mapper beans. JPA repositories implement the Repository pattern; services define transaction boundaries and business rules. DTOs use Lombok `@Builder` to make construction explicit. Mapping beans prevent persistence entities and bidirectional relationships from leaking into JSON. See [architecture and schema decisions](docs/ARCHITECTURE.md).
+
+```mermaid
+erDiagram
+    MEMBERS ||--o{ MEMBER_TOURNAMENTS : registers
+    TOURNAMENTS ||--o{ MEMBER_TOURNAMENTS : includes
+    MEMBERS {
+        bigint id PK
+        varchar member_email UK
+        varchar membership_type
+        date membership_start_date
+    }
+    TOURNAMENTS {
+        bigint id PK
+        date start_date
+        date end_date
+        decimal entry_fee
+        decimal cash_prize_amount
+    }
+    MEMBER_TOURNAMENTS {
+        bigint member_id PK,FK
+        bigint tournament_id PK,FK
+    }
+```
+
+## AWS RDS deployment
+
+1. Create an RDS MySQL 8.4 database in private subnets with backups enabled. Create the application database and dedicated user. Permit port 3306 only from the application security group.
+2. Run `mvn verify` and build the Docker image. Push it to your chosen registry. Launch it on an EC2 instance or ECS task with network access to RDS.
+3. Set `SPRING_PROFILES_ACTIVE=aws`, `SPRING_DATASOURCE_URL=jdbc:mysql://YOUR_RDS_ENDPOINT:3306/vip_golf_club?sslMode=VERIFY_IDENTITY`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`. Inject secrets through AWS Secrets Manager or an equivalent deployment secret mechanism.
+4. Obtain the applicable Amazon RDS CA bundle from AWS and trust it in the runtime JVM truststore. The `aws` profile requires certificate and hostname verification. Confirm connectivity and migrations before routing traffic.
+5. Put the application behind an HTTPS load balancer. Verify `/actuator/health`, Swagger, member creation, tournament creation and registration. Review logs for migration errors, configure monitoring and test a database restore.
+
+This academic application has no authentication/authorization. Before making it internet-accessible, add staff authentication, role checks, CSRF protection for browser forms and appropriate API access controls. Deployment files prepare the runtime; they do not provision AWS resources or claim a completed deployment.
+
+## Git and CI/CD workflow
+
+Use `main` for reviewed deliverable code, `develop` for integration, and focused branches such as `feature/member-management`, `feature/tournament-management`, `feature/docker-support`, `feature/github-actions`. Open a pull request into `develop`, include the problem/change and test evidence, require green CI and review, then promote `develop` into `main`. Protect `main` and require status checks. Do not invent past commits or reviews.
+
+For this initially uncommitted repository, review files and run verification, then make the first commit:
+
+```bash
+git add .
+git commit -m "Build VIP Golf Club management application"
+git switch -c develop
+git switch -c feature/your-next-change
+```
+
+CI starts a disposable MySQL 8.4 service, runs `mvn verify` including the MySQL migration test, uploads test/coverage reports and builds Docker on pushes and PRs. CI database credentials are derived from the workflow run ID and apply only to that ephemeral service; production credentials come from deployment secrets. The optional Docker publishing workflow is **manual on main**, to avoid publishing before registry secrets are configured. Add repository secrets `DOCKER_USERNAME` and `DOCKER_PASSWORD`, then run it from Actions. Images are tagged with the Git commit SHA. Publishing a container does not deploy AWS.
+
+## Submission evidence and audit
+
+See [the audit](docs/PROJECT_AUDIT.md) and [screenshot checklist](docs/screenshots/README.md). Local MySQL startup, API flows, Maven verification and Docker Compose startup have been demonstrated. Screenshots are included for the UI, Swagger, coverage, MySQL registration and Docker. AWS RDS connection is still pending in AWS Academy Learner Lab; the AWS instructions above are a deployment plan, not a claim of completed deployment. Complete the required Postman screenshots and RDS evidence before submitting the repository link through Teams.
+
+Compatibility references: [Spring Boot 3.5 system requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html) and [springdoc compatibility](https://springdoc.org/v2/faq.html).

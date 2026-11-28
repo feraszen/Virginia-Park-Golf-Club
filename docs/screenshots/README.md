@@ -1,0 +1,8 @@
+# Evidence to capture
+Add real screenshots after running the application. Do not substitute mock evidence.
+
+- UI: home, members, tournaments and registration.
+- Swagger: endpoint list and a successful request.
+- Postman: collection runner results.
+- Docker: healthy database and running application.
+- AWS: RDS connectivity and application URL, with credentials/identifiers redacted.

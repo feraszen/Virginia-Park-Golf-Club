@@ -1,0 +1,370 @@
+{
+  "info": {
+    "name": "VIP Golf Club",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "memberId",
+      "value": ""
+    },
+    {
+      "key": "tournamentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create members",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/members",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"memberName\": \"Alex Green\",\n  \"memberAddress\": \"12 Park Road, St. Johns\",\n  \"memberEmail\": \"alex@example.com\",\n  \"memberPhoneNumber\": \"709-555-0100\",\n  \"membershipStartDate\": \"2026-01-01\",\n  \"membershipType\": \"ANNUAL\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.collectionVariables.set('memberId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List members",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/members"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get members",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/members/{{memberId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update members",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/members/{{memberId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"memberName\": \"Alex Green\",\n  \"memberAddress\": \"12 Park Road, St. Johns\",\n  \"memberEmail\": \"alex@example.com\",\n  \"memberPhoneNumber\": \"709-555-0100\",\n  \"membershipStartDate\": \"2026-01-01\",\n  \"membershipType\": \"ANNUAL\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create tournaments",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/tournaments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2027-06-01\",\n  \"endDate\": \"2027-06-02\",\n  \"location\": \"Virginia Park\",\n  \"entryFee\": 50.0,\n  \"cashPrizeAmount\": 1000.0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.collectionVariables.set('tournamentId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List tournaments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tournaments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get tournaments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tournaments/{{tournamentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update tournaments",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/tournaments/{{tournamentId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2027-06-01\",\n  \"endDate\": \"2027-06-02\",\n  \"location\": \"Virginia Park\",\n  \"entryFee\": 50.0,\n  \"cashPrizeAmount\": 1000.0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register member",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/tournaments/{{tournamentId}}/members/{{memberId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "members/search/name?name=Alex",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/members/search/name?name=Alex"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "members/search/membership-type?type=ANNUAL",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/members/search/membership-type?type=ANNUAL"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "members/search/phone?phone=709",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/members/search/phone?phone=709"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "members/search/tournament-start-date?date=2027-06-01",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/members/search/tournament-start-date?date=2027-06-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "tournaments/search/start-date?date=2027-06-01",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tournaments/search/start-date?date=2027-06-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "tournaments/search/location?location=Virginia",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tournaments/search/location?location=Virginia"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete members",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/members/{{memberId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete tournaments",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/tournaments/{{tournamentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response succeeds', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
