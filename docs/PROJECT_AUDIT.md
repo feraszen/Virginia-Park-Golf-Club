@@ -2,7 +2,7 @@
 
 Audit date: 2026-11-28. Scope: the project brief and the original QAP requirements subsequently supplied by the student.
 
-The authoritative detailed comparison against the original QAP is [QAP requirements review](QAP_REQUIREMENTS_REVIEW.md). All required API behaviors are implemented, but four Postman feature screenshots remain absent. Docker needs initial `.env` setup, and the optional merge-triggered Docker Hub publication has not been completed. Read those findings before describing the submission as fully complete.
+The authoritative detailed comparison against the original QAP is [QAP requirements review](QAP_REQUIREMENTS_REVIEW.md). All required API behaviors are implemented, but the Postman location screenshot shows an empty result and needs a matching search capture. Docker needs initial `.env` setup, and the optional merge-triggered Docker Hub publication has not been completed. Read those findings before describing the submission as fully complete.
 
 | Requirement | Implementation and verification |
 | --- | --- |
@@ -42,10 +42,10 @@ The authoritative detailed comparison against the original QAP is [QAP requireme
 - The real-MySQL migration test is configured for CI and can be run locally against a disposable database; no MySQL test credentials were supplied for this run. H2 tests are not proof of MySQL migration compatibility.
 - GitHub Actions completed successfully for commit `173f839`, as shown in `docs/screenshots/github-actions-success.png`. Each subsequent push starts a new run whose result must be checked separately. No container publication or PR review is claimed.
 - AWS Academy Learner Lab RDS instance `vip-golf-db` is available (MySQL 8.4.11). The local Java application started against RDS using the `aws` profile and a regional CA truststore with hostname verification. Health and member creation/retrieval were demonstrated. The API itself has not been deployed to EC2/ECS.
-- Screenshots cover the UI, Swagger, MySQL registration, coverage, Docker and RDS. Seven reviewed Postman images are indexed in `docs/screenshots/postman/README.md`. Postman screenshots are still missing for member phone search, member tournament-date search, tournament start-date search and tournament location search.
+- Screenshots cover the UI, Swagger, MySQL registration, coverage, Docker and RDS. Eleven reviewed Postman images are indexed in `docs/screenshots/postman/README.md`. Ten show data results. The location search uses `Virginia` and returns an empty array; replace it with a matching `RDS` search.
 - The application is an academic staff-management app with no authentication. Public deployment requires access controls as described in README.
 - This OneDrive workspace can lock generated directories: one `clean` attempt could not delete `target/classes`. `verify` can run without deleting the directory. If this recurs, close processes using the directory, pause syncing or use a non-synced checkout, then retry `clean verify`.
 
 RDS connection steps and issues (authentication error 1045 and repeated certificate aliases) are recorded in README. Five RDS screenshots are included, including the visually reviewed replacement `rds-startup-connection1.png` with the database password covered. The original `rds-startup-connection.png` remains ignored by Git. Rotate the previously exposed RDS password. The security-group screenshot needs a wider capture to display the full `/32` source.
 
-Remaining required delivery work: finish the Postman screenshot evidence, improve the RDS screenshots, and submit the GitHub repository link through Teams. Docker Hub publishing is optional; the current publishing workflow is manual, whereas the optional assignment extension describes publishing on merge to the primary branch.
+Remaining required delivery work: replace the empty-result Postman location screenshot, improve the RDS screenshots, and submit the GitHub repository link through Teams. Docker Hub publishing is optional; the current publishing workflow is manual, whereas the optional assignment extension describes publishing on merge to the primary branch.
