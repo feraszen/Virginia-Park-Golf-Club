@@ -6,7 +6,7 @@ Review date: 2026-11-28. Baseline reviewed: commit `8846485`. Evidence update: f
 
 Reviewed the entities, DTOs, mappers, REST/UI controllers, services, repositories, Flyway migration, Maven configuration, tests, Docker files, workflows, README and saved evidence. Rechecked the local test/coverage reports, parsed the Postman collection, checked local documentation links and compared the local Git revision with GitHub. The latest baseline CI run completed successfully: [run 46193638505](https://github.com/feraszen/Virginia-Park-Golf-Club/actions/runs/46193638505). Tests were not rerun during this documentation-only review: the code is unchanged from that passing run.
 
-**Conclusion:** all required data fields and API behaviors are implemented. Docker execution and the minimum AWS RDS connection were demonstrated. All eleven required feature categories have reviewed Postman screenshots showing successful data results; the corrected location search returns RDS Golf Course. Docker startup requires an initial `.env` setup, so it is not literally a setup-free single command after cloning. The optional merge-to-Docker-Hub extension is not complete: CI builds images successfully, but publication is manual and no successful registry push is evidenced. Teams submission has not been confirmed.
+**Conclusion:** all required data fields and API behaviors are implemented. Docker execution and the minimum AWS RDS connection were demonstrated. All eleven required feature categories have reviewed Postman screenshots showing successful data results; the corrected location search returns RDS Golf Course. A subsequent improvement added one-command PowerShell/Bash launchers that generate `.env` automatically and preserve existing credentials; both were tested with isolated fresh databases. The optional merge-to-Docker-Hub extension is not complete: CI builds images successfully, but publication is manual and no successful registry push is evidenced. Teams submission has not been confirmed.
 
 This is a completion-based assignment; these findings are not a grade prediction or a claim that partial work cannot be submitted.
 
@@ -85,9 +85,9 @@ The collection JSON parses correctly and includes 17 operations, including all s
 | No host Java/MySQL installation needed | Both runtimes are provided by containers | Complete |
 | Actual container execution | Student built image and started both services; database healthy, app startup successful and browser UI opened | Demonstrated |
 | Docker screenshot | `docs/screenshots/docker-running.png` shows `docker compose ps` and both running services | Present |
-| Clone and run without manual setup | README requires copying `.env.example` to `.env` and setting two passwords before `docker compose up --build -d` | **Partial under the literal wording** |
+| Clone and run without manual setup | `start.ps1` / `start.sh` generate credentials when `.env` is absent and launch Compose | Implemented; both launchers verified on Windows |
 
-The current setup avoids manual database installation/schema creation, but does not meet a strict interpretation of zero configuration after cloning. The Dockerfile alone also needs an external database; Compose is the documented complete environment. No clean-clone onboarding run was performed during this review. An optional future improvement is a one-command launcher that generates local credentials without committing secrets; it was not implemented as part of this review.
+The subsequent Docker improvement supplies `start.ps1` for PowerShell and `start.sh` for Bash. Each was run from an isolated source copy without `.env`, using its own Compose project, fresh database volume and alternate host port. Both created credentials and reached API health UP. Each was also exercised with existing credentials to verify the file was unchanged. The original project .env was unchanged. Docker layers were cached; this was not a first-ever internet download test. Windows PowerShell and Git Bash were tested; Linux/macOS execution was not separately tested. The Dockerfile alone needs a database; the launchers run the complete Compose environment.
 
 ## 6. Cloud deployment requirement
 
@@ -123,10 +123,10 @@ The screenshot of the security group truncates the source CIDR, so a wider captu
 | Running Docker screenshot | Included and reviewed | Complete |
 | Deployment-step screenshots | RDS evidence included; actual full AWS app deployment not claimed | Minimum evidence present |
 | README: search endpoints and usage | Six endpoint paths, parameter names and examples | Complete |
-| README: Docker run instructions | Prerequisites, `.env`, Compose build/run, URLs, logs and persistence | Complete instructions; initial setup caveat above |
+| README: Docker run instructions | One-command launchers, manual alternative, prerequisites, URLs, logs, alternate port and persistence | Complete |
 | README: RDS connection | Actual lab configuration, profile/env variables, CA truststore and launch command | Present; full CA-import procedure is described but not supplied as a reusable script |
 | README: issues and handling | Error 1045, duplicate CA aliases, Maven truststore, OneDrive locking and screenshot redaction | Complete account of encountered issues |
-| Honest account of limitations | Outstanding screenshots, cloud runtime distinction, manual Docker Hub publication and setup caveat | Documented |
+| Honest account of limitations | Screenshot quality limits, cloud runtime distinction, manual Docker Hub publication and platform verification limits | Documented |
 
 ## 9. Additional implementation and verification
 
@@ -139,9 +139,9 @@ Documentation link checks found no broken local links. Git tracks neither `.env`
 ## 10. Priorities before submitting
 
 1. Postman feature evidence is complete: all eleven categories show data results, including the corrected `location=RDS` screenshot. Keep the evidence files with the submission.
-2. Resolve or explicitly retain the initial Docker `.env` setup caveat. Do not describe it as zero-setup onboarding.
+2. Docker initial credential setup is now automatic through the tested launchers; check the updated CI smoke-test result before submission.
 3. If pursuing the optional extension, implement a merge-to-primary-branch publishing trigger, configure Docker Hub secrets and verify a successful registry push. Otherwise leave it labelled optional/incomplete.
 4. Improve the RDS source-CIDR screenshot and ensure the previously disclosed password is changed. Postman matching-result evidence is already complete.
 5. Review the final README and latest Actions result, then submit the repository link through Teams yourself. Submission has not been performed by the assistant.
 
-No implementation changes were made during this review. Only documentation was updated to record what exists, what was demonstrated and what remains incomplete.
+The initial review changed documentation only. A subsequent improvement added the two startup launchers, an optional host-port setting and a CI Docker startup smoke test. The README and this report have been updated to reflect the observed local results.

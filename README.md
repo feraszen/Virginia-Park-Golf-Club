@@ -8,6 +8,24 @@
 
 Prerequisites: Docker Engine/Desktop running with Compose v2.
 
+After cloning, run one launcher command. It generates local database credentials when `.env` does not exist, then builds and starts the API and MySQL. An existing `.env` is preserved, so restarting does not change credentials for an existing database volume. No host Java, Maven, MySQL installation or manual schema setup is required.
+
+PowerShell on Windows:
+
+```powershell
+.\start.ps1
+```
+
+Git Bash, Linux or macOS:
+
+```bash
+bash ./start.sh
+```
+
+If Windows blocks script execution, invoke this repository's script for this process only with `powershell -ExecutionPolicy Bypass -File .\start.ps1`, or use the Git Bash command above. Review scripts before running them.
+
+For manual configuration instead of a launcher:
+
 ```powershell
 Copy-Item .env.example .env
 # Edit .env and replace both password placeholders.
@@ -16,6 +34,8 @@ docker compose logs -f vip-golf-app
 ```
 
 Open [the club UI](http://localhost:8080), [Swagger UI](http://localhost:8080/swagger-ui.html), [OpenAPI JSON](http://localhost:8080/v3/api-docs) or [health](http://localhost:8080/actuator/health). The database persists in the `mysql-data` volume. `docker compose down` stops the services and preserves data. MySQL is reachable only within the Compose network by default.
+
+The first build needs internet access and can take several minutes. After the containers start, wait for `Started VipGolfClubApplication` in the app logs before opening the UI. If another application uses port 8080, stop it or set `VIP_GOLF_PORT` to a free host port before launching (for example, `$env:VIP_GOLF_PORT='8081'` in PowerShell or `export VIP_GOLF_PORT=8081` in Bash); then open that port instead. Changing `.env` passwords does not update users in an already initialized MySQL volume: preserve the file or change the database user's password deliberately. Do not delete the volume to fix a login problem if it contains data you need.
 
 The UI supports listing/adding members and tournaments and registering a member. Update, delete and the six searches are available through REST/Swagger/Postman. Bootstrap loads from a CDN; the local stylesheet supplies the core club theme.
 
@@ -165,20 +185,21 @@ This academic application has no authentication/authorization. Before making it 
 
 Use `main` for reviewed deliverable code, `develop` for integration, and focused branches such as `feature/member-management`, `feature/tournament-management`, `feature/docker-support`, `feature/github-actions`. Open a pull request into `develop`, include the problem/change and test evidence, require green CI and review, then promote `develop` into `main`. Protect `main` and require status checks. Do not invent past commits or reviews.
 
-For this initially uncommitted repository, review files and run verification, then make the first commit:
+For subsequent changes, use a feature branch, review the diff and run verification before committing:
 
 ```bash
-git add .
-git commit -m "Build VIP Golf Club management application"
-git switch -c develop
 git switch -c feature/your-next-change
+git diff
+git add .
+git commit -m "Describe the change"
+git push -u origin feature/your-next-change
 ```
 
-CI starts a disposable MySQL 8.4 service, runs `mvn verify` including the MySQL migration test, uploads test/coverage reports and builds Docker on pushes and PRs. CI database credentials are derived from the workflow run ID and apply only to that ephemeral service; production credentials come from deployment secrets. The optional Docker publishing workflow is **manual on main**, to avoid publishing before registry secrets are configured. Add repository secrets `DOCKER_USERNAME` and `DOCKER_PASSWORD`, then run it from Actions. Images are tagged with the Git commit SHA. Publishing a container does not deploy AWS.
+CI starts a disposable MySQL 8.4 service, runs `mvn verify` including the MySQL migration test, uploads test/coverage reports, builds Docker and checks one-command Compose startup through the API health endpoint on pushes and PRs. CI database credentials are derived from the workflow run ID and apply only to that ephemeral service; production credentials come from deployment secrets. The optional Docker publishing workflow is **manual on main**, to avoid publishing before registry secrets are configured. Add repository secrets `DOCKER_USERNAME` and `DOCKER_PASSWORD`, then run it from Actions. Images are tagged with the Git commit SHA. Publishing a container does not deploy AWS.
 
 ## Submission evidence and audit
 
-The [point-by-point QAP requirements review](docs/QAP_REQUIREMENTS_REVIEW.md) compares the original assignment with the implementation and evidence. All eleven required Postman feature categories have reviewed screenshots showing successful data results, including a matching `location=RDS` search. Docker Compose works but requires initial `.env` setup. The optional automatic merge-to-Docker-Hub publication is not complete; the current publication workflow is manual.
+The [point-by-point QAP requirements review](docs/QAP_REQUIREMENTS_REVIEW.md) compares the original assignment with the implementation and evidence. All eleven required Postman feature categories have reviewed screenshots showing successful data results, including a matching `location=RDS` search. Docker startup is available through `start.ps1` or `start.sh`, which generate the initial `.env` automatically. Both launchers were exercised against isolated fresh databases and returned health `UP`; existing credential files were preserved. The optional automatic merge-to-Docker-Hub publication is not complete; the current publication workflow is manual.
 
 Implementation and documentation were created with AI coding assistance. The student performed the manual API, database, Docker and RDS setup/demonstrations described here. The student should follow the course's assistance rules and be able to explain the submitted design and code.
 

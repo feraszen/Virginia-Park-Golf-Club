@@ -42,6 +42,28 @@ jobs:
         run: mvn -B verify
       - name: Build Docker image
         run: docker build -t vip-golf-club:ci .
+      - name: Verify one-command Docker startup
+        env:
+          COMPOSE_PROJECT_NAME: vip-golf-ci-smoke
+          VIP_GOLF_PORT: '18080'
+        run: |
+          bash -n start.sh
+          bash ./start.sh
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:18080/actuator/health 2>/dev/null | grep -q '"status":"UP"'; then
+              echo 'Docker API health check passed.'
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs --no-color
+          exit 1
+      - name: Stop disposable Docker services
+        if: always()
+        env:
+          COMPOSE_PROJECT_NAME: vip-golf-ci-smoke
+          VIP_GOLF_PORT: '18080'
+        run: docker compose down --volumes
       - uses: actions/upload-artifact@v4
         if: always()
         with:

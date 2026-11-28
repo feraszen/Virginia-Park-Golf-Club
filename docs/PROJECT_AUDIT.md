@@ -2,7 +2,7 @@
 
 Audit date: 2026-11-28. Scope: the project brief and the original QAP requirements subsequently supplied by the student.
 
-The authoritative detailed comparison against the original QAP is [QAP requirements review](QAP_REQUIREMENTS_REVIEW.md). All required API behaviors are implemented and all eleven required Postman feature categories have reviewed data-result screenshots. Docker needs initial `.env` setup, and the optional merge-triggered Docker Hub publication has not been completed. Read those findings before describing the submission as fully complete.
+The authoritative detailed comparison against the original QAP is [QAP requirements review](QAP_REQUIREMENTS_REVIEW.md). All required API behaviors are implemented and all eleven required Postman feature categories have reviewed data-result screenshots. Docker launchers now generate the initial `.env` automatically; the optional merge-triggered Docker Hub publication has not been completed. Read those findings before describing the submission as fully complete.
 
 | Requirement | Implementation and verification |
 | --- | --- |
@@ -35,6 +35,7 @@ The authoritative detailed comparison against the original QAP is [QAP requireme
 - Service/controller line coverage is 100% in the generated JaCoCo report. This scope does not mean the whole application has 100% coverage.
 - The Postman collection parses as JSON and contains 17 operations.
 - `docker compose --env-file .env.example config --quiet` validates the Compose structure.
+- PowerShell and Git Bash launchers were each tested in isolated source copies with no `.env` and fresh disposable MySQL volumes, on ports 18080 and 18081. Both reached API health `UP`. Existing `.env` preservation was verified for both launchers, and the original project's credential file was unchanged. Docker build layers were cached; Linux/macOS execution was not separately verified.
 
 ## Environment limits and remaining delivery evidence
 
@@ -48,4 +49,4 @@ The authoritative detailed comparison against the original QAP is [QAP requireme
 
 RDS connection steps and issues (authentication error 1045 and repeated certificate aliases) are recorded in README. Five RDS screenshots are included, including the visually reviewed replacement `rds-startup-connection1.png` with the database password covered. The original `rds-startup-connection.png` remains ignored by Git. Rotate the previously exposed RDS password. The security-group screenshot needs a wider capture to display the full `/32` source.
 
-Remaining delivery work: review the documented Docker initial-setup caveat and submit the GitHub repository link through Teams. A wider RDS security-group screenshot is an evidence-quality improvement. Docker Hub publishing is optional; the current publishing workflow is manual, whereas the optional assignment extension describes publishing on merge to the primary branch.
+Remaining delivery work: confirm the final CI result and submit the GitHub repository link through Teams. A wider RDS security-group screenshot is an evidence-quality improvement. Docker Hub publishing is optional; the current publishing workflow is manual, whereas the optional assignment extension describes publishing on merge to the primary branch.
