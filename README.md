@@ -147,7 +147,7 @@ Issues encountered and resolution:
 
 - MySQL error 1045 (`Access denied`) prevented startup. Setting the correct RDS username/password in the same PowerShell session resolved authentication; no firewall expansion or TLS bypass was needed.
 - Re-running CA imports failed because the certificate aliases already existed. `keytool -list` confirmed all three trusted certificate entries; the existing truststore was reused.
-- A startup screenshot included a plaintext database password. It was excluded from Git before publication. Capture only log output for replacement evidence and rotate the exposed password in RDS.
+- The original startup screenshot included a plaintext database password and remains excluded from Git. The owner supplied a replacement with the password covered; [the reviewed replacement](docs/screenshots/rds-startup-connection1.png) shows the active `aws` profile and startup command. Rotate the previously exposed password in RDS.
 
 The API process remains on the student's computer; the database is hosted on RDS. No EC2/ECS application deployment or public application URL is claimed. The lab's public endpoint is for the restricted demonstration; remove resources when the exercise is complete according to the lab's instructions.
 
