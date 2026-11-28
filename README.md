@@ -37,6 +37,8 @@ Open [the club UI](http://localhost:8080), [Swagger UI](http://localhost:8080/sw
 
 The first build needs internet access and can take several minutes. After the containers start, wait for `Started VipGolfClubApplication` in the app logs before opening the UI. If another application uses port 8080, stop it or set `VIP_GOLF_PORT` to a free host port before launching (for example, `$env:VIP_GOLF_PORT='8081'` in PowerShell or `export VIP_GOLF_PORT=8081` in Bash); then open that port instead. Changing `.env` passwords does not update users in an already initialized MySQL volume: preserve the file or change the database user's password deliberately. Do not delete the volume to fix a login problem if it contains data you need.
 
+Persistence was manually verified: after creating a member, tournament and registration, the student ran `docker compose down` without `-v`, restarted with `.\start.ps1`, and confirmed Virginia Park still showed one player. See [the post-restart screenshot](docs/screenshots/docker-data-persistence.png). This checks preservation through container recreation; it is not a backup/restore test. Docker's database is separate from the local MySQL and AWS RDS databases.
+
 The UI supports listing/adding members and tournaments and registering a member. Update, delete and the six searches are available through REST/Swagger/Postman. Bootstrap loads from a CDN; the local stylesheet supplies the core club theme.
 
 ## Run with local MySQL

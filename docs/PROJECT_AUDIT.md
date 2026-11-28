@@ -35,6 +35,7 @@ The authoritative detailed comparison against the original QAP is [QAP requireme
 - Service/controller line coverage is 100% in the generated JaCoCo report. This scope does not mean the whole application has 100% coverage.
 - The Postman collection parses as JSON and contains 17 operations.
 - `docker compose --env-file .env.example config --quiet` validates the Compose structure.
+- The student verified data preservation by creating a member/tournament registration, running `docker compose down` without deleting the volume, and restarting with `start.ps1`. Virginia Park remained present with one player. The post-restart UI is captured in `docs/screenshots/docker-data-persistence.png`; this is not a backup/restore test.
 - PowerShell and Git Bash launchers were each tested in isolated source copies with no `.env` and fresh disposable MySQL volumes, on ports 18080 and 18081. Both reached API health `UP`. Existing `.env` preservation was verified for both launchers, and the original project's credential file was unchanged. Docker build layers were cached; Linux/macOS execution was not separately verified.
 
 ## Environment limits and remaining delivery evidence
